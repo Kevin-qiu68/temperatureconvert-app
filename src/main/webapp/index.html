@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Temperature Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .convert-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .convert-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            background: #f8f9ff;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result.has-content {
+            border-color: #667eea;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .numeric-result {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .text-result {
+            font-size: 1.1em;
+            color: #555;
+            font-style: italic;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #667eea;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e1e8ed;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .example {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .example-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .example-text {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .services-info {
+            margin-top: 30px;
+            font-size: 0.85em;
+            color: #666;
+            text-align: center;
+        }
+
+        .error {
+            background: #ffe6e6;
+            border: 2px solid #ff6b6b;
+            color: #d63031;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Smart Temperature Converter</h1>
+        
+        <div class="example">
+            <div class="example-title">Example Usage:</div>
+            <div class="example-text">
+                Enter 25°C → Converts to 77°F → Shows "seventy seven degrees Fahrenheit"
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="temperature">Temperature Value:</label>
+            <input type="number" id="temperature" placeholder="Enter temperature (e.g., 25)" step="0.1">
+        </div>
+
+        <div class="input-group">
+            <label for="fromUnit">From Unit:</label>
+            <select id="fromUnit">
+                <option value="C">Celsius (°C)</option>
+                <option value="F">Fahrenheit (°F)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="toUnit">To Unit:</label>
+            <select id="toUnit">
+                <option value="F">Fahrenheit (°F)</option>
+                <option value="C">Celsius (°C)</option>
+            </select>
+        </div>
+
+        <button class="convert-btn" onclick="convertTemperature()">
+            Convert Temperature & Generate Text
+        </button>
+
+        <div class="result" id="result">
+            <div style="color: #999;">Results will appear here...</div>
+        </div>
+
+        <div class="services-info">
+            <strong>Integrated Services:</strong><br>
+            • Temperature Converter (W3Schools SOAP Service)<br>
+            • Number Conversion Service (DataAccess SOAP Service)
+        </div>
+    </div>
+
+    <script>
+        function convertTemperature() {
+            const tempInput = document.getElementById('temperature');
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const resultDiv = document.getElementById('result');
+            const convertBtn = document.querySelector('.convert-btn');
+
+            // Validation
+            if (!tempInput.value || isNaN(tempInput.value)) {
+                showError('Please enter a valid temperature value');
+                return;
+            }
+
+            const temperature = parseFloat(tempInput.value);
+
+            // Show loading
+            convertBtn.disabled = true;
+            resultDiv.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <span>Converting temperature and generating text...</span>
+                </div>
+            `;
+            resultDiv.classList.remove('has-content');
+
+            // First, convert temperature
+            const xhr1 = new XMLHttpRequest();
+            xhr1.open('POST', 'TemperatureConverterServlet', true);
+            xhr1.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            
+            xhr1.onreadystatechange = function() {
+                if (xhr1.readyState === 4) {
+                    if (xhr1.status === 200) {
+                        const response = xhr1.responseText.trim();
+                        
+                        if (response.startsWith('error:')) {
+                            showError(response.substring(6));
+                            convertBtn.disabled = false;
+                            return;
+                        }
+                        
+                        const convertedTemp = parseFloat(response);
+                        const roundedTemp = Math.round(convertedTemp);
+                        
+                        // Second, convert the number to words
+                        const xhr2 = new XMLHttpRequest();
+                        xhr2.open('POST', 'NumberConverterServlet', true);
+                        xhr2.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+                        
+                        xhr2.onreadystatechange = function() {
+                            if (xhr2.readyState === 4) {
+                                convertBtn.disabled = false;
+                                
+                                if (xhr2.status === 200) {
+                                    const wordsResponse = xhr2.responseText.trim();
+                                    
+                                    if (wordsResponse.startsWith('error:')) {
+                                        // Show numeric result even if word conversion fails
+                                        displayResult(temperature, fromUnit, convertedTemp, toUnit, 
+                                                    'Word conversion unavailable');
+                                    } else {
+                                        const unitName = toUnit === 'C' ? 'Celsius' : 'Fahrenheit';
+                                        displayResult(temperature, fromUnit, convertedTemp, toUnit, 
+                                                    wordsResponse + ' degrees ' + unitName);
+                                    }
+                                } else {
+                                    showError('Failed to convert number to words');
+                                }
+                            }
+                        };
+                        
+                        xhr2.send('value=' + encodeURIComponent(roundedTemp) + '&type=number');
+                        
+                    } else {
+                        convertBtn.disabled = false;
+                        showError('Temperature conversion failed. Please try again.');
+                    }
+                }
+            };
+            
+            xhr1.send('temperature=' + encodeURIComponent(temperature) + 
+                     '&fromUnit=' + encodeURIComponent(fromUnit) + 
+                     '&toUnit=' + encodeURIComponent(toUnit));
+        }
+
+        function displayResult(originalTemp, fromUnit, convertedTemp, toUnit, textResult) {
+            const resultDiv = document.getElementById('result');
+            const fromSymbol = fromUnit === 'C' ? '°C' : '°F';
+            const toSymbol = toUnit === 'C' ? '°C' : '°F';
+            
+            resultDiv.innerHTML = `
+                <div class="numeric-result">
+                    ${originalTemp}${fromSymbol} = ${convertedTemp.toFixed(1)}${toSymbol}
+                </div>
+                <div class="text-result">
+                    "${textResult}"
+                </div>
+            `;
+            resultDiv.classList.add('has-content');
+        }
+
+        function showError(message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="error">${message}</div>`;
+            resultDiv.classList.remove('has-content');
+        }
+
+        // Auto-switch to/from units when user changes selection
+        document.getElementById('fromUnit').addEventListener('change', function() {
+            const toUnit = document.getElementById('toUnit');
+            toUnit.value = this.value === 'C' ? 'F' : 'C';
+        });
+
+        document.getElementById('toUnit').addEventListener('change', function() {
+            const fromUnit = document.getElementById('fromUnit');
+            fromUnit.value = this.value === 'C' ? 'F' : 'C';
+        });
+
+        // Allow Enter key to trigger conversion
+        document.getElementById('temperature').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                convertTemperature();
+            }
+        });
+    </script>
+</body>
+</html>
